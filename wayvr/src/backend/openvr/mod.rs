@@ -387,11 +387,17 @@ pub fn openvr_run(args: &Args, params: RunParams) -> Result<(), BackendError> {
         log::trace!("Rendering overlays");
         futures.wait()?;
 
+        let overlay_brightness = app.session.config.overlay_brightness.clamp(0.0, 1.0);
         overlays.values_mut().for_each(|o| {
             if !(dashboard_hidden || o.data.always_visible) {
                 return;
             }
-            o.after_render(universe.clone(), &mut overlay_mgr, &app.gfx);
+            o.after_render(
+                universe.clone(),
+                &mut overlay_mgr,
+                &app.gfx,
+                overlay_brightness,
+            );
         });
 
         lines.reset();

@@ -535,6 +535,10 @@ pub struct GeneralConfig {
 	#[serde(default = "def_one")]
 	pub grid_opacity: f32,
 
+	/// Brightness multiplier applied to all WayVR overlays (menus, keyboard, screens, apps)
+	#[serde(default = "def_one")]
+	pub overlay_brightness: f32,
+
 	#[serde(default)]
 	pub chroma_key_params: ChromaKeyParams,
 

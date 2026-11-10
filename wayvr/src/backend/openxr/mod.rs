@@ -479,6 +479,7 @@ pub fn openxr_run(args: &Args, params: RunParams) -> Result<(), BackendError> {
             }
         }
 
+        let overlay_brightness = app.session.config.overlay_brightness.clamp(0.0, 1.0);
         for o in overlays.values_mut() {
             if !o.data.cur_visible {
                 continue;
@@ -492,7 +493,7 @@ pub fn openxr_run(args: &Args, params: RunParams) -> Result<(), BackendError> {
                 o.data.swapchain.as_mut().unwrap().ensure_image_released()?;
                 continue;
             }
-            for layer in o.present(&xr_state)? {
+            for layer in o.present(&xr_state, overlay_brightness)? {
                 layers.push((dist_sq, layer));
             }
         }

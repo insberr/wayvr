@@ -158,6 +158,9 @@
             <BottomButton id="btn_audio" tooltip="AUDIO.VOLUME" src_builtin="@/dashboard/volume.svg"/>
             <BottomButton id="btn_recenter" tooltip="ACTIONS.RECENTER_PLAYSPACE" src_builtin="@/dashboard/recenter.svg"/>
             <BottomButton id="btn_reset_space_drag" tooltip="RESET_SPACE_DRAG" src_builtin="@/dashboard/drag.svg"/>
+            <rectangle width="2" height="70%" color="outline" margin_left="4" margin_right="4"/>
+            <sprite src_builtin="@/dashboard/brightness.svg" width="24" height="24" margin="8" />
+            <Slider id="slider_overlay_brightness" width="160" height="24" min_value="10" max_value="100" step="1" value="100" tooltip="OVERLAY_BRIGHTNESS" tooltip_side="top" />
           </div>
 
           <!-- Right bottom side -->

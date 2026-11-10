@@ -346,6 +346,7 @@ POWER_OPTIONS.SHUTDOWN_ARE_YOU_SURE,"Are you sure you want to turn off your comp
 POWER_OPTIONS.SUSPEND_ARE_YOU_SURE,"Are you sure you want to put your computer to sleep?","Question dialog box before putting the computer in sleep mode"
 PROCESS.FORCE_KILL,Force-kill,Tooltip on the kill button in the running games list.
 PROCESS.STOP,Stop,Tooltip on the stop button in the running games list.
+OVERLAY_BRIGHTNESS,WayVR brightness,"Tooltip on the slider in the dashboard bottom bar that dims all WayVR windows (menus, keyboard and desktop screens)."
 PROCESS_LIST,Process list,Tab name and group box title in the Monado runtime process list section.
 REFRESH,Refresh,Tooltip on the refresh button in the running games list.
 RESET_SPACE_DRAG,Reset playspace drag,"Button which resets the user's playspace origin. ""Playspace"" was previously translated as ""${DEFINITIONS.PLAYSPACE}""." 

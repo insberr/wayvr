@@ -18,6 +18,8 @@ pub(super) struct OpenVrOverlayData {
     pub(super) visible: bool,
     pub(super) always_visible: bool,
     pub(super) color: Vec4,
+    /// Brightness multiplier applied on top of `color`. `None` means 1.0 (never set).
+    pub(super) brightness: Option<f32>,
     pub(crate) width: f32,
     pub(super) override_width: bool,
     pub(super) image_view: Option<Arc<ImageView>>,
@@ -112,8 +114,13 @@ impl OverlayWindowData<OpenVrOverlayData> {
         universe: ETrackingUniverseOrigin,
         overlay: &mut OverlayManager,
         graphics: &WGfx,
+        brightness: f32,
     ) {
         if self.data.visible {
+            if self.data.brightness != Some(brightness) {
+                self.data.brightness = Some(brightness);
+                self.upload_color(overlay);
+            }
             if self.config.dirty {
                 self.upload_curvature(overlay);
 
@@ -176,12 +183,13 @@ impl OverlayWindowData<OpenVrOverlayData> {
             log::debug!("{}: No overlay handle", self.config.name);
             return;
         };
+        let brightness = self.data.brightness.unwrap_or(1.0);
         if let Err(e) = overlay.set_tint(
             handle,
             ovr_overlay::ColorTint {
-                r: self.data.color.x,
-                g: self.data.color.y,
-                b: self.data.color.z,
+                r: self.data.color.x * brightness,
+                g: self.data.color.y * brightness,
+                b: self.data.color.z * brightness,
                 a: self.data.color.w,
             },
         ) {

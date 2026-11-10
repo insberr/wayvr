@@ -66,6 +66,7 @@ impl OverlayWindowData<OpenXrOverlayData> {
     pub(super) fn present<'a>(
         &'a mut self,
         xr: &'a XrState,
+        brightness: f32,
     ) -> anyhow::Result<SmallVec<[CompositionLayer<'a>; 2]>> {
         let mut layers = SmallVec::new_const();
 
@@ -141,7 +142,7 @@ impl OverlayWindowData<OpenXrOverlayData> {
             let posef = helpers::translation_rotation_to_posef(center_point, quat);
             let angle = 2.0 * (scale_x / (2.0 * radius));
 
-            try_update_color_scale_bias(xr, &mut self.data.color_bias_khr, state.alpha);
+            try_update_color_scale_bias(xr, &mut self.data.color_bias_khr, state.alpha, brightness);
 
             for sub_image in sub_images {
                 let mut cylinder = xr::CompositionLayerCylinderKHR::new()
@@ -171,7 +172,7 @@ impl OverlayWindowData<OpenXrOverlayData> {
             }
         } else {
             let posef = helpers::transform_to_posef(&transform);
-            try_update_color_scale_bias(xr, &mut self.data.color_bias_khr, state.alpha);
+            try_update_color_scale_bias(xr, &mut self.data.color_bias_khr, state.alpha, brightness);
 
             for sub_image in sub_images {
                 let mut quad = xr::CompositionLayerQuad::new()
@@ -227,8 +228,12 @@ fn try_update_color_scale_bias(
     xr_state: &XrState,
     color_bias_khr: &mut Option<Box<xr::sys::CompositionLayerColorScaleBiasKHR>>,
     alpha: f32,
+    brightness: f32,
 ) {
     if let Some(item) = color_bias_khr.as_mut() {
+        item.color_scale.r = brightness;
+        item.color_scale.g = brightness;
+        item.color_scale.b = brightness;
         item.color_scale.a = alpha;
         return;
     }
@@ -246,9 +251,9 @@ fn try_update_color_scale_bias(
         next: std::ptr::null(),
         color_bias: Default::default(),
         color_scale: xr::Color4f {
-            r: 1.0,
-            g: 1.0,
-            b: 1.0,
+            r: brightness,
+            g: brightness,
+            b: brightness,
             a: alpha,
         },
     });

@@ -360,6 +360,7 @@
 		"FORCE_KILL": "Force-kill",
 		"STOP": "Stop"
 	},
+	"OVERLAY_BRIGHTNESS": "WayVR brightness",
 	"PROCESS_LIST": "Process list",
 	"REFRESH": "Refresh",
 	"RESET_SPACE_DRAG": "Reset playspace drag",

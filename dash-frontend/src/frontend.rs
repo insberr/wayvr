@@ -5,7 +5,11 @@ use glam::Vec2;
 use strum::EnumCount;
 use wgui::{
 	assets::{AssetPathRef, AssetProvider},
-	components::{ComponentTrait, button::ComponentButton},
+	components::{
+		ComponentTrait,
+		button::ComponentButton,
+		slider::{ComponentSlider, ValueIndex},
+	},
 	event::{CallbackDataCommon, StyleSetRequest},
 	font_config::WguiFontConfig,
 	globals::WguiGlobals,
@@ -126,6 +130,8 @@ pub enum FrontendTask {
 	UpdateAudioSettingsView,
 	RecenterPlayspace,
 	ResetSpaceDrag,
+	RefreshOverlayBrightnessSlider,
+	SetOverlayBrightness(f32 /* 0.0 - 1.0 */),
 	PushToast(Translation),
 	PlaySound(SoundType),
 	OpenURL(Rc<str>),
@@ -222,6 +228,7 @@ impl<T: 'static> Frontend<T> {
 		// init some things first
 		frontend.tasks.push(FrontendTask::RefreshBackground);
 		frontend.tasks.push(FrontendTask::RefreshClock);
+		frontend.tasks.push(FrontendTask::RefreshOverlayBrightnessSlider);
 
 		Frontend::register_widgets(&mut frontend)?;
 
@@ -443,6 +450,8 @@ impl<T: 'static> Frontend<T> {
 			FrontendTask::UpdateAudioSettingsView => self.action_update_audio_settings()?,
 			FrontendTask::RecenterPlayspace => self.action_recenter_playspace(params.data)?,
 			FrontendTask::ResetSpaceDrag => self.action_reset_space_drag(params.data)?,
+			FrontendTask::RefreshOverlayBrightnessSlider => self.refresh_overlay_brightness_slider(params.data)?,
+			FrontendTask::SetOverlayBrightness(brightness) => self.action_set_overlay_brightness(params.data, brightness),
 			FrontendTask::PushToast(content) => self.toast_manager.push(content),
 			FrontendTask::PlaySound(sound_type) => self.queue_play_sound(sound_type),
 			FrontendTask::HideDashboard => self.action_hide_dashboard(params.data),
@@ -592,7 +601,39 @@ impl<T: 'static> Frontend<T> {
 			FrontendTask::ResetSpaceDrag,
 		);
 
+		// "WayVR brightness" bottom bar slider
+		self
+			.state
+			.fetch_component_as::<ComponentSlider>("slider_overlay_brightness")?
+			.on_value_changed({
+				let tasks = self.tasks.clone();
+				Box::new(move |_common, e| {
+					if matches!(e.index, ValueIndex::Primary) {
+						tasks.push(FrontendTask::SetOverlayBrightness(e.value / 100.0));
+					}
+				})
+			});
+
 		Ok(())
+	}
+
+	fn refresh_overlay_brightness_slider(&mut self, data: &mut T) -> anyhow::Result<()> {
+		let brightness = self.interface.general_config(data).overlay_brightness;
+		let slider = self
+			.state
+			.fetch_component_as::<ComponentSlider>("slider_overlay_brightness")?;
+		slider.set_value_primary(&mut self.layout.common(), brightness * 100.0);
+		Ok(())
+	}
+
+	fn action_set_overlay_brightness(&mut self, data: &mut T, brightness: f32) {
+		let brightness = brightness.clamp(0.1, 1.0);
+		let config = self.interface.general_config(data);
+		if (config.overlay_brightness - brightness).abs() < f32::EPSILON {
+			return;
+		}
+		config.overlay_brightness = brightness;
+		self.interface.config_changed(data, ConfigChangeKind::Other);
 	}
 
 	fn action_show_power_settings(&mut self, source_id: WidgetID) -> anyhow::Result<()> {
